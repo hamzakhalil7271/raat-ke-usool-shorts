@@ -13,7 +13,7 @@ def story(n):
         if k not in ks: ks.append(k)
     e=deal(list(range(len(END))),n,'e'); pu,pr,pt,look,out,ins=P[p]
     he=f'a South Asian man, 28 years old, {r.choice(FACES)}, wearing {look}'
-    L=[r.choice(HOOK).format(pu,pr)+'|S wide shot, {out}, at night, one weak light, moonlight and fog',r.choice(HOOK2)+'|N he stands behind his desk in {in}, looking at an old stained paper of rules stuck to the wall']
+    L=[r.choice(HOOK).format(pu,pr)+'|S wide shot, {out}, at night, one weak light, moonlight and fog',r.choice(HOOK2)+'|N he stands behind his desk in {in}, looking at an old stained yellow paper nailed to the wall, its handwriting too faded to read']
     for (u,ro),k in zip(NUM,ks): L+=[f'{u} {l}' if 0 else '|'.join((u+' '+x[0],ro+' '+x[1],x[2])) if j==0 else l for j,l in enumerate(R[k]) for x in [l.split('|')]]
     L+=END[e][:2]; u,ro,sh=END[e][2].split('|'); L+=['|'.join((u,ro,sh))]; a=r.choice(ASK).split('|'); L+=[a[0]+'|'+a[1]+'|N he stares straight at the viewer from the darkness in {in}, half of his face in shadow']
     S=[]

@@ -33,11 +33,12 @@ def shot(a):
         u=f/N; t=f/FPS; T=f0+f; im,d=prev if prev and f<cut else cur
         zm=1.05+(.16 if 'zoom' in fx else .075)*(u if i%3 or 'zoom' in fx else 1-u); px=dirn*26*(u-.5)+3*np.sin(t*1.3); py=9*np.sin(t*.9+i)
         if prev and f>=cut: h=max(0,1-(f-cut)/9); zm+=.09*h; px+=r.normal()*16*h; py+=r.normal()*16*h
-        k=(d-.45); mx=(xx-W/2)/(zm*(1+.05*k*u))+W/2-px*k*1.6; my=(yy-H/2)/(zm*(1+.05*k*u))+H/2-py*k
+        zm,px,py=float(zm),float(px),float(py); k=(d-.45); mx=(xx-W/2)/(zm*(1+.05*k*u))+W/2-px*k*1.6; my=(yy-H/2)/(zm*(1+.05*k*u))+H/2-py*k
         g=cv2.remap(im,mx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
         o=int(T*.55)%PX; o2=int(T*.9)%PX; fog=cv2.resize((FOG[:,o:o+PX]*.5+FOG[::-1,PX-o2:2*PX-o2]*.5),(W,H)); fog=np.clip((fog-.42)*1.5,0,1)*(.1+.3*(yy/H)**2)*(1.15-d)
         L=1+.025*np.sin(t*9)+.02*np.sin(t*23)
         if 'flick' in fx and (cut-9<=f<cut+5 or (not prev and .5<u<.62)): L*=(.06 if (f//2)%2==0 else 1.1)
+        L=float(L)
         if f<4 and i and 'sting' in fx: L*=1.25-.06*f
         g=cv2.multiply(g,cv2.merge([VIG*L]*3),dtype=cv2.CV_32F); fg=cv2.merge([fog*c for c in (150,140,118)]); g=np.clip(g+fg*L,0,255).astype(np.uint8)
         for a_,b_,c_,e_ in DU:
