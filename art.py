@@ -1,5 +1,7 @@
 """art.py ep.json outdir [k n] : paints the pictures of a story with FLUX.2 klein (open model, CPU). Shots are split in chains: an E shot needs the picture before it."""
 import json,os,subprocess,sys
+from PIL import Image,ImageChops,ImageStat
+def change(a,b): f=lambda p:Image.open(p).convert('L').resize((72,128)); return ImageStat.Stat(ImageChops.difference(f(a),f(b))).mean[0]
 E=json.load(open(sys.argv[1],encoding='utf-8')); O=sys.argv[2]; os.makedirs(O,exist_ok=True); M=os.environ.get('MODELS','models'); SD=os.environ.get('SD','./sd-cli'); W,H=os.environ.get('SIZE','576x1024').split('x')
 def draw(out,prompt,seed,refs=(),w=W,h=H):
     if os.path.exists(out): return
@@ -24,5 +26,8 @@ for i in sorted(mine):
     s=S[i]; out=f'{O}/{i:02d}.png'
     if s['mode']=='N': draw(out,E['style']+f'The same man as in the reference picture ({E["hero"]}): {s["prompt"]}. Vertical composition, no text, no letters.',E['seed']+i,[hero])
     elif s['mode']=='S': draw(out,E['style']+s['prompt']+'. Vertical composition, no text, no letters.',E['seed']+i)
-    else: draw(out,f'Keep the same picture, same place, same people, same drawing style and camera. Change only this: {s["prompt"]}. No text.',E['seed']+i,[f'{O}/{i-1:02d}.png'])
+    else:
+        p=f'{O}/{i-1:02d}.png'; draw(out,f'Add this to the picture, big and clearly visible: {s["prompt"]}. The place, the drawing style and the camera stay the same. No text.',E['seed']+i,[p])
+        if change(p,out)<5: # the model changed nothing: paint the whole scene again with the new thing in it
+            os.remove(out); b=S[i-1]; draw(out,E['style']+f'{s["prompt"]}. This happens here: {b["prompt"]}. Vertical composition, no text, no letters.',E['seed']+i+50,[hero] if b['mode']=='N' else [])
     print(i,s['mode'],flush=True)

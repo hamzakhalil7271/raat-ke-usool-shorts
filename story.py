@@ -1,10 +1,20 @@
 """story.py N ep.json : story number N (no AI writer, no internet) | story.py check"""
 import json,random,re,sys
 from bank import *
+from tales import T
 STY='Dark graphic novel horror illustration, hand painted 2D animation film still, clean ink outlines, detailed painted background, muted dark grey-blue colors with small warm yellow lamp light, natural skin tones, set in Pakistan, long shadows, thin fog, eerie mood. '
 NUM=[('پہلا اصول۔','*pehla *usool.'),('دوسرا اصول۔','*doosra *usool.'),('تیسرا اصول۔','*teesra *usool.'),('آخری اصول۔','*aakhri *usool.')]
 FACES=['short black hair and a short beard','wavy dark hair and a thin moustache','messy black hair and light stubble','neat side-parted black hair and a trimmed beard']
+def pack(n,id,t,cap,sig,he,ins,out,L,tag):
+    S=[]
+    for l in L:
+        u,ro,sh=l.split('|'); fx=re.findall(r'\[(.*?)\]',sh); fx=fx[0].split(',') if fx else []; q=re.sub(r'\[.*?\]','',sh[2:]).replace('{in}',ins).replace('{out}',out)
+        S.append(dict(ur=u,ro=ro,mode=sh[0],prompt=q,fx=fx))
+    return dict(id=f'{n:04d}-{id}',title=t,caption=f'{cap} 💀 (Farzi kahani, sirf entertainment)',hashtags=['#horrorstory','#urdustories',tag,'#raatkeusool','#shorts'],sig=sig,style=STY,hero=he,place=ins,scenes=S,seed=n*101+7)
 def story(n):
+    # every second video is a complete story of its own; when all are used, the usool videos go on alone
+    if n%2 and n//2<len(T):
+        d=T[n//2]; return pack(n,d['id'],d['title'],d['cap'],'t-'+d['id'],f"a South Asian man, 28 years old, {FACES[n//2%4]}, wearing {d['look']}",d['ins'],d['out'],d['L']+[d['ask']+'|N he stares straight at the viewer from the darkness, half of his face in shadow'],'#khaufnaak')
     # places and rules are dealt like cards: nothing returns until the whole deck was used
     deal=lambda k,i,s:random.Random(f'{s}{i//len(k)}').sample(k,len(k))[i%len(k)]
     r=random.Random(n*7919+1); p=deal(sorted(P),n,'p'); ks=[]; i=n*4
@@ -16,15 +26,11 @@ def story(n):
     L=[r.choice(HOOK).format(pu,pr)+'|S wide shot, {out}, at night, one weak light, moonlight and fog',r.choice(HOOK2)+'|N he stands behind his desk in {in}, looking at an old stained yellow paper nailed to the wall, its handwriting too faded to read']
     for (u,ro),k in zip(NUM,ks): L+=[f'{u} {l}' if 0 else '|'.join((u+' '+x[0],ro+' '+x[1],x[2])) if j==0 else l for j,l in enumerate(R[k]) for x in [l.split('|')]]
     L+=END[e][:2]; u,ro,sh=END[e][2].split('|'); L+=['|'.join((u,ro,sh))]; a=r.choice(ASK).split('|'); L+=[a[0]+'|'+a[1]+'|N he stares straight at the viewer from the darkness in {in}, half of his face in shadow']
-    S=[]
-    for j,l in enumerate(L):
-        u,ro,sh=l.split('|'); fx=re.findall(r'\[(.*?)\]',sh); fx=fx[0].split(',') if fx else []; m=sh[0]; q=re.sub(r'\[.*?\]','',sh[2:]).replace('{in}',ins).replace('{out}',out)
-        S.append(dict(ur=u,ro=ro,mode=m,prompt=q,fx=fx))
-    hk={k:random.Random(n).choice(v) for k,v in dict(t=[f'{pt} Ki Night Shift Ke 4 Usool',f'{pt} Mein Raat Ki Naukri',f'Kya Tum {pt} Mein Yeh Job Karo Ge?',f'{pt} Ke 4 Khaufnaak Usool']).items()}
-    return dict(id=f'{n:04d}-{p}',title=hk['t'],caption=f'{hk["t"]} 💀 Kya tum yeh naukri karo gay? (Farzi kahani, sirf entertainment)',hashtags=['#horrorstory','#urdustories','#nightshift','#raatkeusool','#shorts'],sig='-'.join([p]+sorted(ks)+[str(e)]),style=STY,hero=he,place=ins,scenes=S,seed=n*101+7)
+    t=random.Random(n).choice([f'{pt} Ki Night Shift Ke 4 Usool',f'{pt} Mein Raat Ki Naukri',f'Kya Tum {pt} Mein Yeh Job Karo Ge?',f'{pt} Ke 4 Khaufnaak Usool'])
+    return pack(n,p,t,t,'-'.join([p]+sorted(ks)+[str(e)]),he,ins,out,L,'#nightshift')
 if __name__=='__main__':
     if sys.argv[1]=='check':
-        for w in [HOOK,HOOK2,ASK]+list(R.values())+END:
+        for w in [HOOK,HOOK2,ASK]+list(R.values())+END+[d['L']+[d['ask']] for d in T]:
             for l in w:
                 x=l.split('|'); a,b=x[0].split(),x[1].split()
                 if len(a)!=len(b): print(len(a),len(b),l[:150])
