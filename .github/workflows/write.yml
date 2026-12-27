@@ -1,0 +1,23 @@
+name: Write new stories
+on:
+  schedule: [{cron: '20 9 * * *'}]     # one story a day after the free Gemini quota resets, while fewer than 25 wait
+  workflow_dispatch:
+    inputs: {count: {description: 'How many', required: false, default: '1'}}
+permissions: {contents: write}
+concurrency: {group: write-stories, cancel-in-progress: false}
+env: {PYTHONUNBUFFERED: '1'}
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}', COUNT: "${{ inputs.count || '1' }}", EVENT: '${{ github.event_name }}'}
+        run: |
+          left=$(python3 -c "import story,glob,json;u={json.load(open(f))['sig'] for f in glob.glob('ready/*.json')};print(sum('t-'+d['id'] not in u for d in story.T))"); echo "stories waiting: $left"
+          if [ "$EVENT" = schedule ] && [ "$left" -ge 25 ]; then exit 0; fi
+          timeout 35m python3 writer.py "$COUNT" || echo "::warning::no new story today"
+          python3 story.py check
+      - run: |
+          [ -d tales_ai ] || exit 0; git config user.name rku-bot; git config user.email rku-bot@users.noreply.github.com
+          git add tales_ai; git diff --cached --quiet && exit 0; git commit -qm "New story"; for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

@@ -27,7 +27,8 @@ for i in sorted(mine):
     if s['mode']=='N': draw(out,E['style']+f'The same man as in the reference picture ({E["hero"]}): {s["prompt"]}. Vertical composition, no text, no letters.',E['seed']+i,[hero])
     elif s['mode']=='S': draw(out,E['style']+s['prompt']+'. Vertical composition, no text, no letters.',E['seed']+i)
     else:
-        p=f'{O}/{i-1:02d}.png'; draw(out,f'Add this to the picture, big and clearly visible: {s["prompt"]}. The place, the drawing style and the camera stay the same. No text.',E['seed']+i,[p])
+        keep='' if s['prompt'].split()[0].lower() in('he','his','the') and 'reflection' not in s['prompt'] and not s['prompt'].lower().startswith('the old') or S[i-1]['mode']!='N' else f'The young man ({E["hero"]}) stays exactly as he is, do not change his face, hair or age. '
+        p=f'{O}/{i-1:02d}.png'; draw(out,f'Add this to the picture, big and clearly visible: {s["prompt"]}. {keep}The place, the drawing style and the camera stay the same. No text.',E['seed']+i,[p])
         if change(p,out)<5: # the model changed nothing: paint the whole scene again with the new thing in it
             os.remove(out); b=S[i-1]; draw(out,E['style']+f'{s["prompt"]}. This happens here: {b["prompt"]}. Vertical composition, no text, no letters.',E['seed']+i+50,[hero] if b['mode']=='N' else [])
     print(i,s['mode'],flush=True)
