@@ -9,15 +9,17 @@ def http(u,body=None):
     with urllib.request.urlopen(r,timeout=180) as f: return json.load(f)
 def models():
     M=[m['name'] for m in http(API+'models?pageSize=200')['models'] if 'generateContent' in m.get('supportedGenerationMethods',[])]
-    f=[m for m in M if re.fullmatch(r'models/gemini-[\d.]+-flash(-lite)?',m)]; f.sort(key=lambda n:-float(re.search(r'gemini-(\d+(?:\.\d+)?)',n)[1])); return [m for m in f if 'lite' not in m][:5]+[m for m in f if 'lite' in m][:2]
-MODELS=[]
+    f=[m for m in M if re.fullmatch(r'models/gemini-[\d.]+-flash',m)]; f.sort(key=lambda n:-float(re.search(r'gemini-(\d+(?:\.\d+)?)',n)[1])); return f[:5]   # no lite models: their Urdu is too weak
+MODELS=[]; CALLS=0; MAXCALLS=10   # other channels share the free quota
 def ask(prompt,temp):
-    global MODELS
+    global MODELS,CALLS
+    if CALLS>=MAXCALLS: raise SystemExit(f'{CALLS} Gemini calls used, stopping for today')
     MODELS=MODELS or models(); last=None
     for k in range(3):
         for m in list(MODELS):
+            if CALLS>=MAXCALLS: raise SystemExit(f'{CALLS} Gemini calls used, stopping for today')
             try:
-                j=http(API+m+':generateContent',dict(contents=[dict(role='user',parts=[dict(text=prompt)])],generationConfig=dict(temperature=temp,responseMimeType='application/json')))
+                j=http(API+m+':generateContent',dict(contents=[dict(role='user',parts=[dict(text=prompt)])],generationConfig=dict(temperature=temp,responseMimeType='application/json'))); CALLS+=1; print('answered by',m,f'({CALLS}/{MAXCALLS})')
                 t=''.join(p.get('text','') for p in j['candidates'][0]['content']['parts'] if not p.get('thought')); return json.loads(re.sub(r'^```(json)?|```$','',t.strip()))
             except Exception as e:
                 c=getattr(e,'code',None); b=e.read().decode('utf-8','replace') if c else ''; last=f'{m} {type(e).__name__} {c or ""}'; print('model retry',last)
@@ -96,8 +98,8 @@ Perfect example: {ex}
             if not r:
                 v=ask(f'''You are a strict Pakistani editor. Read this story from a horror channel (first part of each line is what is spoken, second the same in Roman Urdu, third the picture): {json.dumps(d,ensure_ascii=False)}
 Older stories: {json.dumps(plots[-25:],ensure_ascii=False)}
-Return JSON {{"score":1-10,"natural_urdu":true/false,"makes_sense":true/false,"roman_matches":true/false,"pictures_match":true/false,"copy_of":"id of the ONE older story that has the same place AND the same main idea AND the same twist, else empty string","problems":["..."]}}. 8 means people would watch to the end. copy_of: same mood, pace, length, format or horror style is normal for this channel and is NOT a copy.''',.2)
-                if isinstance(v,dict) and float(v.get('score') or 0)>=8 and all(v.get(k) is True for k in('natural_urdu','makes_sense','roman_matches','pictures_match')) and 'copy_of' in v and v['copy_of'] in ('',None,'none','None'):
+Return JSON {{"score":1-10,"natural_urdu":true/false,"makes_sense":true/false,"roman_matches":true/false,"pictures_match":true/false,"copy_of":"id of the ONE older story that has the same place AND the same main idea AND the same twist, else empty string","ending":"one sentence: who or what is the danger and what the last line reveals","ending_clear":true/false (would a listener understand the twist after hearing it once?),"spelling_ok":true/false (every Urdu word correctly spelled),"problems":["..."]}}. 8 means people would watch to the end. copy_of: same mood, pace, length, format or horror style is normal for this channel and is NOT a copy.''',.2)
+                if isinstance(v,dict) and float(v.get('score') or 0)>=8 and all(v.get(k) is True for k in('natural_urdu','makes_sense','roman_matches','pictures_match','ending_clear','spelling_ok')) and 'copy_of' in v and v['copy_of'] in ('',None,'none','None'):
                     os.makedirs('tales_ai',exist_ok=True); f=f'tales_ai/{int(time.time())}-{d["id"]}.json'; json.dump({k:d[k] for k in('id','title','cap','look','out','ins','L','ask')},open(f,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
                     print('SAVED',f,v['score']); old.append(d); plots.append(d['id']+': '+d['title']+' / '+d['cap']); made+=1; break
                 r=[str(v)[:900]]

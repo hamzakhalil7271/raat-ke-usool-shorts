@@ -1,6 +1,6 @@
 name: Write new stories
 on:
-  schedule: [{cron: '20 9 * * *'}]     # one story a day after the free Gemini quota resets, while fewer than 25 wait
+  schedule: [{cron: '10 8 * * *'}]     # one story a day after the free Gemini quota resets, while fewer than 25 wait
   workflow_dispatch:
     inputs: {count: {description: 'How many', required: false, default: '1'}}
 permissions: {contents: write}
