@@ -62,6 +62,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null; pip install -q edge-tts==7.4.2 numpy opencv-python-headless onnxruntime pillow; ./models.sh depth
           ID=$(python3 -c "import json;print(json.load(open('w/ep.json'))['id'])"); python3 voice.py w/ep.json w/s.json; python3 comp.py w/s.json w/art "$ID.mp4"; python3 check.py w/s.json w/art "$ID.mp4"
           ffmpeg -y -v error -ss 1 -i "$ID.mp4" -frames:v 1 -q:v 3 "$ID-cover.jpg"
+          pip install -q pillow numpy; python3 outro.py "$ID.mp4" || echo "::warning::outro skipped"
           python3 release_json.py "$ID" "${{ github.repository }}"
           gh release delete "$ID" -y --cleanup-tag 2>/dev/null || true
           gh release create "$ID" "$ID.mp4" "$ID-cover.jpg" -t "$ID" -n "Raat Ke Usool"
