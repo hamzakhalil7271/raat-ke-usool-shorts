@@ -39,6 +39,7 @@ def fix(d):
         if isinstance(l,list): l='|'.join(map(str,l))
         x=[' '.join(p.split()) for p in str(l).split('|')]; x[0]=re.sub(r'\s+([۔،؟!])',r'\1',x[0].replace('*',''))
         if len(x)>1: x[1]=re.sub(r'\s+([.,?!])',r'\1',x[1])
+        if len(x)>1 and 'سی سی ٹی وی' in x[0]: x[1]=re.sub(r'\bcctv\b','C C T V',x[1],flags=re.I)
         if len(x)>2: x[2]=pic(x[2])
         return '|'.join(x)
     if isinstance(d.get('L'),list): d['L']=[line(l) for l in d['L']]
@@ -84,7 +85,7 @@ Give 6 very different ideas, each with another kind of story (examples: time loo
         for tr in range(4):
             d=ask(f'''Write this horror story as a 55-75 second Urdu short: {json.dumps(it,ensure_ascii=False)}
 Simple spoken Pakistani Urdu, "tum", short tense sentences, each line pushes the story on, the first line hooks in 3 seconds, the last line is the twist. It must make sense and be understood by hearing it once.
-Format: one JSON object with id, title (Roman Urdu), cap (one Roman Urdu teaser sentence), look (his clothes, English), out and ins (the outside and inside place, English, without the man), L (11-15 lines), ask ("urdu|roman" question to viewers).
+Format: one JSON object with id, title (Roman Urdu), cap (one Roman Urdu teaser sentence), look (his clothes, English), out and ins (the outside and inside place, English, without the man), L (11-15 lines), ask ("urdu|roman" question to viewers; ask must also be "Urdu script|Roman Urdu" with a | between).
 Each line of L is "urdu|roman|picture". Roman Urdu is the same sentence word for word: exactly the same number of space-separated words. Put * before the 1-3 most important roman words. Numbers in words.
 picture = one letter, a space, an English description of ONE still drawing of exactly what is said, then effects. N = the hero is in it (write "he ..."). S = the hero is not in it. E = the previous picture with one new thing in it; describe only the new thing, name who or what changes; use E at most twice, only after an N or S line. {{in}} and {{out}} stand for the place. Never ask for readable text in a picture. Every S line must describe place and light by itself.
 Effects in square brackets at the end, only from: {', '.join(sorted(FX))} (sting = shock sound, flick = light flicker for something that appears, zoom = slow push in).
@@ -95,8 +96,8 @@ Perfect example: {ex}
             if not r:
                 v=ask(f'''You are a strict Pakistani editor. Read this story from a horror channel (first part of each line is what is spoken, second the same in Roman Urdu, third the picture): {json.dumps(d,ensure_ascii=False)}
 Older stories: {json.dumps(plots[-25:],ensure_ascii=False)}
-Return JSON {{"score":1-10,"natural_urdu":true/false,"makes_sense":true/false,"roman_matches":true/false,"pictures_match":true/false,"like_an_older_story":true/false,"problems":["..."]}}. 8 means people would watch to the end.''',.2)
-                if isinstance(v,dict) and float(v.get('score') or 0)>=8 and all(v.get(k) is True for k in('natural_urdu','makes_sense','roman_matches','pictures_match')) and v.get('like_an_older_story') is False:
+Return JSON {{"score":1-10,"natural_urdu":true/false,"makes_sense":true/false,"roman_matches":true/false,"pictures_match":true/false,"copy_of":"id of the ONE older story that has the same place AND the same main idea AND the same twist, else empty string","problems":["..."]}}. 8 means people would watch to the end. copy_of: same mood, pace, length, format or horror style is normal for this channel and is NOT a copy.''',.2)
+                if isinstance(v,dict) and float(v.get('score') or 0)>=8 and all(v.get(k) is True for k in('natural_urdu','makes_sense','roman_matches','pictures_match')) and 'copy_of' in v and v['copy_of'] in ('',None,'none','None'):
                     os.makedirs('tales_ai',exist_ok=True); f=f'tales_ai/{int(time.time())}-{d["id"]}.json'; json.dump({k:d[k] for k in('id','title','cap','look','out','ins','L','ask')},open(f,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
                     print('SAVED',f,v['score']); old.append(d); plots.append(d['id']+': '+d['title']+' / '+d['cap']); made+=1; break
                 r=[str(v)[:900]]
