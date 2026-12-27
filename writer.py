@@ -62,7 +62,7 @@ def check(d,used=()):
         a,b=x[0].split(),x[1].split(); tot+=len(a)
         if abs(len(a)-len(b))>1: e.append(f'line {i+1}: urdu has {len(a)} words, roman has {len(b)}: {x[0]} | {x[1]}')   # voice.py copes with one word more or less
         if not 4<=len(a)<=15: e.append(f'line {i+1}: use 4-15 words')
-        if re.search(r'[A-Za-z0-9*]',x[0]) or re.search('[\u0600-\u06ff]',x[1]): e.append(f'line {i+1}: first part only Urdu script without digits, second only latin letters: {l[:120]}')
+        if re.search(r'[A-Za-z0-9*]',x[0]) or any(c.isalpha() and not '\u0600'<=c<='\u06ff' for c in x[0]) or re.search('[\u0600-\u06ff]',x[1]): e.append(f'line {i+1}: first part only Urdu script without digits, second only latin letters: {l[:120]}')
         if last: continue
         m=re.fullmatch(r'([NSE]) ([^\[\]]{25,330})(?:\[([a-z,]+)\])?',x[2].strip())
         if not m: e.append(f'line {i+1}: bad picture part (needs N, S or E, a space, 25-330 characters): {x[2][:120]}'); continue
