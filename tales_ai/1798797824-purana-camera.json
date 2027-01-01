@@ -1,0 +1,23 @@
+{
+ "id": "purana-camera",
+ "title": "Purane Camera Ki Aakhri Reel",
+ "cap": "Tasveeron par pichlay saal ki tareekh thi, jab tum is shehar mein rehtay bhi nahi thay.",
+ "look": "grey t-shirt and dark blue track pants",
+ "out": "a crowded dusty Sunday flea market under open sky with vendor stalls",
+ "ins": "a dimly lit modest bedroom with a single bed and a wooden dressing table mirror",
+ "L": [
+  "تم نے اتوار بازار سے پرانا کیمرہ خریدا۔|tum ne *itwar bazaar se purana *camera khareeda.|N he stands in {out} holding a vintage black mechanical film camera, examining it closely",
+  "کیمرے کے اندر ایک پرانی ریل بند تھی۔|camera ke andar aik *purani reel *band thi.|S a vintage film camera opened on a wooden table, revealing an exposed film roll inside, moody desk lamp light[zoom]",
+  "تم نے وہ ریل دکان سے دھلوائی۔|tum ne woh *reel dukan se *dhulwayi.|N he receives an envelope of developed photo prints from a dark photography shop counter, dim neon glow",
+  "پہلی تصویر تمہارے اپنے کمرے کے کونے کی تھی۔|pehli tasveer tumharay apnay *kamray ke *konay ki thi.|S a printed black-and-white photograph shows a dark corner of an empty bedroom with a bed edge and a window[zoom]",
+  "بالکل وہی کونا، جہاں تمہارا بستر ہے۔|bilkul *wohi kona, jahan tumhara *bistar hai.|N he looks down at the photo in {in}, glancing over toward the shadowed corner of his bedroom where his bed sits",
+  "مگر تصویروں پر پچھلے سال کی تاریخ تھی۔|magar tasveeron par *pichlay *saal ki tareekh thi.|S {in}, nighttime, an array of black-and-white photos scattered on the wooden floor beside a single lit lamp[tick]",
+  "جب تم اس شہر میں رہتے بھی نہیں تھے۔|jab tum is *shehar mein rehtay bhi *nahi thay.|N he holds the photos with trembling hands in {in}, sweat on his brow, looking terrified",
+  "اگلی تصویر میں بستر پر کالا سایہ بیٹھا تھا۔|agli tasveer mein *bistar par kala *saya baitha tha.|S a grainy black-and-white photo showing a tall hunched dark figure sitting silently at the foot of an empty bed[sting]",
+  "ہر نئی تصویر میں وہ سایہ آگے بڑھ رہا تھا۔|har nayi tasveer mein woh *saya aagay *barh raha tha.|S a series of three photos spread out, in each photo the dark silhouette is closer to the pillow[zoom]",
+  "آخری تصویر دیکھ کر تمہاری سانس رک گئی۔|aakhri tasveer dekh kar tumhari *saans *ruk gayi.|N he freezes with wide horrified eyes, holding up the final photograph close to his face in {in}[static]",
+  "اس تصویر میں تم گہری نیند سو رہے تھے۔|us tasveer mein tum *gehri *neend so rahay thay.|S a vintage black-and-white photograph showing the man asleep on his bed, with a tall dark shadowy figure looming over his head[flick]",
+  "اور وہ سایہ اب تمہارے پیچھے آئینے میں کھڑا ہے۔|aur woh saya ab tumharay *peechay *aainay mein khara hai.|N in {in}, he looks into a large wall mirror, reflected behind him a tall featureless black shadow towers right over his shoulder[sting]"
+ ],
+ "ask": "کیا وہ سایہ تمہارا انتظار کر رہا تھا؟|kya woh saya tumhara *intezar kar *raha tha?"
+}
